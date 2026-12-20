@@ -89,7 +89,9 @@
   };
   const GENERO_INICIAL = 'rockandroll';
   const BPM_INICIAL = 110;
-  const KIT_INICIAL = 'acustica';
+  // Kit con el que arrancan los ritmos (salvo los géneros que traen el suyo, como
+  // Hard Rock). Son muestras reales: si no se pueden bajar, suena la acústica sintetizada.
+  const KIT_INICIAL = 'clasica';
 
   // ---- Claves de guardado -------------------------------------------
   const CLAVE_BIBLIO = 'cancionero.bateria.biblioteca';
