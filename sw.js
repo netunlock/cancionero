@@ -5,15 +5,16 @@
 // versión (y se guarda una copia); sin conexión se usa la copia guardada.
 // Las canciones no pasan por acá: viven en el localStorage del teléfono.
 // =====================================================================
-const CACHE = 'cancionero-v3';
-const KIT_80 = ['bombo', 'redoblante', 'hhCerrado', 'hhAbierto', 'ride', 'crash', 'tomAgudo', 'tomGrave']
-  .map(p => `./muestras/hardrock80/${p}.wav`);
+const CACHE = 'cancionero-v4';
+// Muestras de los kits que vienen con la app (una carpeta por kit, un WAV por cuerpo)
+const CUERPOS = ['bombo', 'redoblante', 'hhCerrado', 'hhAbierto', 'ride', 'crash', 'tomAgudo', 'tomGrave'];
+const MUESTRAS = ['clasica', 'hardrock80'].flatMap(kit => CUERPOS.map(p => `./muestras/${kit}/${p}.wav`));
 const ARCHIVOS = [
   './', './index.html', './estilos.css', './manifest.webmanifest',
   './js/teoria.js', './js/parser.js', './js/diagramas.js', './js/sonido.js',
   './js/maqueta.js', './js/bateria.js', './js/app.js',
   './iconos/icono-192.png', './iconos/icono-512.png', './iconos/apple-touch-icon.png', './iconos/favicon-32.png',
-  ...KIT_80,                       // muestras del kit "Hard rock 80s" (≈ 670 KB)
+  ...MUESTRAS,                     // kits "Batería clásica" y "Hard rock 80s" (≈ 1,6 MB)
 ];
 
 // Al instalar: se guarda una copia de todo para poder abrir sin conexión

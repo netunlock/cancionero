@@ -1,0 +1,19 @@
+Kit "Batería clásica" — origen y licencia de las muestras
+=========================================================
+
+Grabaciones de batería acústica de la biblioteca de Sonic Pi
+(https://github.com/sonic-pi-net/sonic-pi, carpeta etc/samples), publicadas
+en Freesound bajo CC0 1.0 (dominio público):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+  bombo.wav       <- drum_heavy_kick     (Zajo,    freesound.org/people/Zajo/sounds/4832/)
+  redoblante.wav  <- drum_snare_hard     (menegass, freesound.org/people/menegass/sounds/100058/)
+  hhCerrado.wav   <- drum_cymbal_closed  (menegass, freesound.org/people/menegass/sounds/100053/)
+  hhAbierto.wav   <- drum_cymbal_open    (menegass, freesound.org/people/menegass/sounds/100055/)
+  crash.wav       <- drum_cymbal_hard    (menegass, freesound.org/people/menegass/sounds/100056/)
+  tomAgudo.wav    <- drum_tom_hi_hard    (menegass, freesound.org/people/menegass/sounds/100062/)
+  tomGrave.wav    <- drum_tom_lo_hard    (menegass, freesound.org/people/menegass/sounds/100064/)
+  ride.wav        <- sintetizado para el cancionero (no hay ride en esa biblioteca)
+
+Sin efectos: sólo se quitó la continua, se recortó el silencio y se
+normalizó (ver herramientas/armar_clasica.py). Se publica también como CC0.

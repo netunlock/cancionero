@@ -476,6 +476,11 @@
     },
     // Kit de muestras que viene con la app (archivos WAV en la carpeta indicada,
     // uno por cuerpo: bombo.wav, redoblante.wav, hhCerrado.wav…)
+    clasica: {
+      nombre: 'Batería clásica (muestras)', sala: 12, humano: true, brillo: true,
+      muestras: 'muestras/clasica/',
+      desc: 'Batería acústica real grabada (CC0, de Sonic Pi), tal cual, sin efectos. El ride es sintetizado.',
+    },
     hardrock80: {
       nombre: 'Hard rock 80s (muestras)', sala: 10, humano: true, brillo: true,
       muestras: 'muestras/hardrock80/',
