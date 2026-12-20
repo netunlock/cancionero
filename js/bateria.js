@@ -479,7 +479,7 @@
     hardrock80: {
       nombre: 'Hard rock 80s (muestras)', sala: 10, humano: true, brillo: true,
       muestras: 'muestras/hardrock80/',
-      desc: 'Batería real grabada (CC0, de Sonic Pi) con bombo saturado y redoblante y toms con reverb cortada.',
+      desc: 'Batería real grabada (CC0, de Sonic Pi): bombo saturado, redoblante con capas de ataque y bordona, toms con reverb cortada y ride sintetizado.',
     },
     propio: {
       nombre: 'Mis muestras (WAV)', sala: 15, humano: true, brillo: true, propio: true,

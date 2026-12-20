@@ -10,10 +10,12 @@ https://creativecommons.org/publicdomain/zero/1.0/
   redoblante.wav  <- drum_snare_hard     (menegass, freesound.org/people/menegass/sounds/100058/)
   hhCerrado.wav   <- drum_cymbal_closed  (menegass, freesound.org/people/menegass/sounds/100053/)
   hhAbierto.wav   <- drum_cymbal_open    (menegass, freesound.org/people/menegass/sounds/100055/)
-  ride.wav        <- drum_cymbal_soft    (menegass, freesound.org/people/menegass/sounds/100057/)
+  ride.wav        <- sintetizado para el cancionero (parciales inarmónicos: "ping" + lavado + palo)
   crash.wav       <- drum_cymbal_hard    (menegass, freesound.org/people/menegass/sounds/100056/)
   tomAgudo.wav    <- drum_tom_hi_hard    (menegass, freesound.org/people/menegass/sounds/100062/)
   tomGrave.wav    <- drum_tom_lo_hard    (menegass, freesound.org/people/menegass/sounds/100064/)
 
 Procesado para el cancionero (EQ, saturación, reverb con compuerta en
-redoblante y toms), WAV 44,1 kHz 16 bits mono. Se publica también como CC0.
+redoblante y toms), WAV 44,1 kHz 16 bits mono. El redoblante suma capas
+sintetizadas (golpe del palo, tono del parche y bordona) a la muestra.
+Se publica también como CC0.
