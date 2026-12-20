@@ -51,7 +51,7 @@
       F: { hhCerrado: 'X-x-', redoblante: '----XxXx', tomAgudo: '--------XxXx', tomGrave: '------------XxXx', bombo: 'x' },
     },
     hardrock: {
-      nombre: 'Hard Rock', bpm: 120, swing: 0, swingEn: 16,
+      nombre: 'Hard Rock', bpm: 120, swing: 0, swingEn: 16, kit: 'hardrock80',   // kit propio del género
       A: { hhCerrado: 'X-x-X-x-X-x-X-x-', redoblante: '----X-------X---', bombo: 'x-x-----x-x---x-' },
       B: { crash: 'X', ride: 'X-x-X-x-X-x-X-x-', redoblante: '----X-------X---', bombo: 'x-x---x-x-x---x-' },
       F: { hhCerrado: 'X-x-X-x-', redoblante: '--------Xx--Xx', tomAgudo: '----------Xx', tomGrave: '--------------Xx', bombo: 'x-x-----x---x' },
@@ -116,9 +116,10 @@
   }
   function beatDesdeGenero(clave, bpm) {
     const g = GENRES_DB[clave] || GENRES_DB[GENERO_INICIAL];
+    const kit = KITS[g.kit] ? g.kit : KIT_INICIAL;      // un género puede traer su kit (Hard Rock → 80s)
     return {
       id: null, nombre: g.nombre, genero: clave, bpm: bpm || g.bpm, swing: g.swing, swingEn: g.swingEn,
-      kit: KIT_INICIAL, sala: KITS[KIT_INICIAL].sala, humano: KITS[KIT_INICIAL].humano,
+      kit, sala: KITS[kit].sala, humano: KITS[kit].humano,
       patrones: { A: normalizarPatron(g.A), B: normalizarPatron(g.B), F: normalizarPatron(g.F) },
     };
   }
@@ -473,6 +474,13 @@
       desc: 'Batería real "de muestras" a 25 kHz y 12 bits, redoblante con reverb cortada.',
       piezas: piezas(TR707, { bombo: 0.6, redoblante: 0.5, hhCerrado: 0.2, hhAbierto: 1, ride: 3, crash: 3, tomAgudo: 0.7, tomGrave: 0.8 }),
     },
+    // Kit de muestras que viene con la app (archivos WAV en la carpeta indicada,
+    // uno por cuerpo: bombo.wav, redoblante.wav, hhCerrado.wav…)
+    hardrock80: {
+      nombre: 'Hard rock 80s (muestras)', sala: 10, humano: true, brillo: true,
+      muestras: 'muestras/hardrock80/',
+      desc: 'Batería real grabada (CC0, de Sonic Pi) con bombo saturado y redoblante y toms con reverb cortada.',
+    },
     propio: {
       nombre: 'Mis muestras (WAV)', sala: 15, humano: true, brillo: true, propio: true,
       desc: 'Tus archivos de audio, uno por cuerpo. Los que falten suenan con la acústica.',
@@ -489,7 +497,8 @@
     if (!KITS[id]) id = 'acustica';
     if (kitsListos[id]) return Promise.resolve(kitsListos[id]);
     if (kitsEnCurso[id]) return kitsEnCurso[id];
-    kitsEnCurso[id] = (KITS[id].propio ? armarKitPropio() : grabarKit(KITS[id]))
+    const k = KITS[id];
+    kitsEnCurso[id] = (k.propio ? armarKitPropio() : k.muestras ? cargarKitMuestras(k) : grabarKit(k))
       .then(b => { kitsListos[id] = b; ultimoKitListo = id; delete kitsEnCurso[id]; renderKitCtl(); return b; })
       .catch(e => { console.error('No se pudo preparar el kit', id, e); delete kitsEnCurso[id]; });
     return kitsEnCurso[id];
@@ -533,6 +542,26 @@
         d[i] = s;
       }
     }
+  }
+
+  // ---- Kit de muestras que viene con la app (WAV en el sitio) -----------------
+  // Si un archivo no se puede bajar (por ejemplo abriendo index.html con doble
+  // clic, donde el navegador no deja leer archivos), ese cuerpo usa la acústica.
+  async function cargarKitMuestras(k) {
+    const base = await prepararKit('acustica');
+    const banco = Object.assign({}, base);
+    const dec = new OfflineAudioContext(1, 1, 44100);
+    k.faltan = 0;
+    await Promise.all(PISTAS.map(async p => {
+      try {
+        const r = await fetch(k.muestras + p.id + '.wav');
+        if (!r.ok) throw new Error(r.status);
+        const buf = await dec.decodeAudioData(await r.arrayBuffer());
+        terminarMuestra(buf, NIVEL[p.id], 0);
+        banco[p.id] = [buf];
+      } catch (e) { k.faltan++; console.warn('Sin muestra', k.muestras + p.id, e.message || e); }
+    }));
+    return banco;
   }
 
   // ---- Kit con muestras propias (guardadas en IndexedDB) ----------------------
@@ -1013,6 +1042,8 @@
       const n = Object.keys(infoMuestras).length;
       desc = n ? `${n} de ${PISTAS.length} cuerpos con tu muestra; el resto suena con la acústica.`
         : 'Todavía no cargaste muestras: suena la acústica. Tocá «Mis muestras…».';
+    } else if (k.muestras && k.faltan) {
+      desc = `No se pudieron cargar ${k.faltan} muestras (¿abriste el archivo con doble clic?): esos cuerpos suenan con la acústica.`;
     }
     $('#dm-kit-desc').textContent = desc;
     $('#dm-kit-estado').textContent = kitsListos[beat.kit] ? '' : '· preparando…';
