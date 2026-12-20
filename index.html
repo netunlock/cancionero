@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cancionero</title>
+  <link rel="stylesheet" href="estilos.css">
+  <!-- App instalable en el celular (PWA) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#14161b">
+  <link rel="icon" type="image/png" href="iconos/favicon-32.png">
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+</head>
+<body class="modo-editar">
+
+  <!-- ============ Barra superior ============ -->
+  <header class="barra">
+    <button id="btn-lista" title="Mostrar u ocultar la lista de canciones">☰</button>
+    <div class="marca">Cancio<span>nero</span></div>
+    <nav class="modos">
+      <button data-modo="editar">✎ Editar</button>
+      <button data-modo="leer">📖 Leer</button>
+      <button data-modo="bateria" title="Caja de ritmos: beats de batería para acompañar los temas">🥁 Batería</button>
+    </nav>
+    <label class="chk solo-ventana" title="Cuando cambiás de canción en el editor, esta ventana la sigue">
+      <input type="checkbox" id="seguir-editor" checked> Seguir al editor
+    </label>
+    <div class="espacio"></div>
+    <span class="estado-guardado" id="estado-guardado"></span>
+    <button id="btn-ventana-lector" title="Abre el lector en otra ventana (por ejemplo en un segundo monitor); se actualiza mientras escribís">⧉<span class="txt-largo"> Lector en otra ventana</span></button>
+    <button id="btn-ayuda" title="Cómo escribir las canciones">?</button>
+    <button id="btn-tema" title="Tema claro / oscuro">◐</button>
+  </header>
+
+  <div class="cuerpo">
+    <!-- ============ Lista de canciones ============ -->
+    <aside class="lista" id="lista">
+      <div class="lista-cab">
+        <input type="search" id="buscar" placeholder="Buscar canción o artista…">
+        <button class="primario solo-editor" id="btn-nueva">+ Nueva canción</button>
+      </div>
+      <ul id="canciones"></ul>
+      <div class="lista-pie solo-editor">
+        <button id="btn-duplicar">Duplicar</button>
+        <button id="btn-borrar" class="peligro">Borrar</button>
+        <button id="btn-importar" title="Importar canciones (.json) o una canción (.txt / .cho)">Importar</button>
+        <button id="btn-exportar" title="Guardar todas las canciones en un archivo .json (copia de seguridad)">Exportar todo</button>
+        <button id="btn-exportar-txt" title="Guardar la canción actual como texto">Canción .txt</button>
+        <button id="btn-imprimir" title="Imprimir o guardar como PDF la canción actual">Imprimir</button>
+      </div>
+    </aside>
+
+    <main>
+      <!-- ============ EDITOR ============ -->
+      <section class="vista" id="vista-editar">
+        <div class="meta">
+          <input id="m-titulo" placeholder="Título">
+          <input id="m-artista" placeholder="Artista / autor">
+          <span class="campo">Tono <input id="m-tono" placeholder="Am"></span>
+        </div>
+
+        <div class="paleta" id="paleta">
+          <span class="rot">Acordes del tono:</span>
+          <span id="paleta-tono"></span>
+          <span class="sep"></span>
+          <span class="rot">Usados:</span>
+          <span id="paleta-usados"></span>
+          <span class="sep"></span>
+          <input id="acorde-libre" placeholder="Otro: F#m7…" title="Escribí un acorde y Enter para elegirlo">
+        </div>
+
+        <div class="editor-cols">
+          <div class="col-texto">
+            <div class="col-cab">
+              <span>Letra y acordes</span>
+              <div class="espacio"></div>
+              <button id="btn-transp-menos" title="Bajar medio tono toda la canción (texto y maqueta)">♭ −½</button>
+              <button id="btn-transp-mas" title="Subir medio tono toda la canción (texto y maqueta)">♯ +½</button>
+              <button id="btn-a-corchetes" title="Pasar los acordes de arriba a formato [Acorde]letra">→ [ ]</button>
+              <button id="btn-a-arriba" title="Pasar [Acorde]letra a acordes en la línea de arriba">→ arriba</button>
+            </div>
+            <textarea id="texto" spellcheck="false" placeholder="Escribí la letra. Poné los acordes en la línea de arriba, o entre corchetes: [Am]Cuando la [F]tarde…"></textarea>
+          </div>
+          <div class="col-previa">
+            <div class="col-cab" id="previa-cab">Vista previa</div>
+            <div id="previa" class="hoja"></div>
+          </div>
+        </div>
+
+        <!-- ============ Maqueta / secuenciador ============ -->
+        <section class="maqueta" id="maqueta">
+          <div class="maq-cab">
+            <h3 id="maq-titulo" title="Mostrar / ocultar">▾ Maqueta</h3>
+            <button id="maq-play" class="primario">▶ Reproducir</button>
+            <span class="grupo"><span class="rot">Tempo</span><input type="number" id="maq-tempo" min="30" max="260" value="90"></span>
+            <span class="grupo"><span class="rot">Compás</span>
+              <select id="maq-compas"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option><option>12/8</option><option>5/4</option></select></span>
+            <span class="grupo"><span class="rot">Sonido</span><select id="maq-instrumento"></select></span>
+            <span class="grupo"><span class="rot">Ritmo</span><select id="maq-patron"></select></span>
+            <label class="chk"><input type="checkbox" id="maq-bajo"> Bajo</label>
+            <label class="chk"><input type="checkbox" id="maq-metronomo"> Metrónomo</label>
+            <label class="chk"><input type="checkbox" id="maq-loop"> Repetir</label>
+            <span class="grupo"><span class="rot">Salida</span>
+              <select id="maq-salida" title="Sintetizador del navegador o un puerto MIDI (teclado, VST, loopMIDI…)"><option value="">Sintetizador interno</option><option value="?">Buscar salidas MIDI…</option></select></span>
+          </div>
+          <div class="maq-cuerpo">
+            <!-- Volúmenes -->
+            <div class="maq-mezcla">
+              <span class="rot">Volumen</span>
+              <label title="Volumen general (vale para todas las canciones)">General <input type="range" id="vol-general" min="0" max="100"><b id="vol-general-v"></b></label>
+              <label>Acordes <input type="range" id="vol-acordes" min="0" max="100"><b id="vol-acordes-v"></b></label>
+              <label>Bajo <input type="range" id="vol-bajo" min="0" max="100"><b id="vol-bajo-v"></b></label>
+              <label>Metrónomo <input type="range" id="vol-metronomo" min="0" max="100"><b id="vol-metronomo-v"></b></label>
+            </div>
+
+            <!-- Herramientas del bloque elegido -->
+            <div class="maq-herr inactivo" id="maq-herr">
+              <button id="maq-deshacer" title="Deshacer (Ctrl+Z)">↶</button>
+              <button id="maq-rehacer" title="Rehacer (Ctrl+Y)">↷</button>
+              <span class="sep"></span>
+              <span class="rot" id="bl-pos"></span>
+              <input id="bl-acorde" data-req placeholder="Acorde" spellcheck="false" title="Escribí el acorde. Vacío = silencio. Enter = siguiente bloque · Tab = recorrer">
+              <button id="bl-oir" data-req title="Escuchar el acorde (o doble clic en el bloque)">🔈</button>
+              <span class="sep"></span>
+              <span class="rot">Dura</span>
+              <span class="dur-rapidas" id="bl-duraciones"></span>
+              <button id="bl-menos" data-req title="Medio pulso menos (tecla −)">−</button>
+              <b id="bl-dur-val" class="dur-val">—</b>
+              <button id="bl-mas" data-req title="Medio pulso más (tecla +)">+</button>
+              <span class="sep"></span>
+              <button id="bl-izq" data-req title="Mover a la izquierda (Ctrl+←)">◀</button>
+              <button id="bl-der" data-req title="Mover a la derecha (Ctrl+→)">▶</button>
+              <button id="bl-antes" data-req title="Agregar un acorde antes">+ antes</button>
+              <button id="bl-despues" data-req title="Agregar un acorde después">+ después</button>
+              <button id="bl-duplicar" data-req title="Duplicar (Ctrl+D)">Duplicar</button>
+              <button id="bl-partir" data-req title="Partir en dos mitades iguales">Partir</button>
+              <button id="bl-silencio" data-req title="Convertir en silencio">Silencio</button>
+              <button id="bl-borrar" data-req class="peligro" title="Borrar (Supr)">Borrar</button>
+              <button id="bl-desde" data-req title="Reproducir desde este bloque">▶ desde acá</button>
+            </div>
+
+            <!-- Línea de tiempo -->
+            <div class="lt-marco" id="lt-marco">
+              <div class="linea-tiempo" id="linea-tiempo"></div>
+              <div class="lt-indicador" id="lt-indicador" hidden></div>
+            </div>
+
+            <div class="maq-pie">
+              <button id="maq-agregar">+ Acorde al final</button>
+              <button id="maq-generar" title="Arma la maqueta con los acordes de la letra, en orden">Generar desde la letra</button>
+              <select id="maq-por-acorde" title="Cuánto dura cada acorde al generar">
+                <option value="0.5">½ compás por acorde</option><option value="1" selected>1 compás por acorde</option><option value="2">2 compases por acorde</option>
+              </select>
+              <button id="maq-limpiar" class="peligro">Vaciar</button>
+              <button id="maq-midi" title="Descargar la maqueta como archivo MIDI para Cubase u otro DAW">⬇ Exportar .mid</button>
+              <span class="grupo"><span class="rot">Zoom</span><input type="range" id="maq-zoom" min="20" max="90" title="Ancho de cada pulso"></span>
+              <span class="rot" id="maq-resumen"></span>
+            </div>
+            <div class="maq-ayuda">Clic = elegir · arrastrar = mover (con <b>Ctrl</b> copia) · borde derecho = estirar o achicar (con <b>Shift</b> de a ¼ de pulso) · doble clic = escuchar · con un bloque elegido: <b>← →</b> recorrer, <b>Ctrl+← →</b> mover, <b>+ −</b> duración, <b>Supr</b> borrar, escribir una letra cambia el acorde</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ============ LECTOR ============ -->
+      <!-- ============ CAJA DE RITMOS (la arma js/bateria.js) ============ -->
+      <section class="vista" id="vista-bateria"><div id="drum-machine-app"></div></section>
+
+      <section class="vista" id="vista-leer">
+        <div class="lector-barra">
+          <span class="grupo"><span class="rot">Transponer</span>
+            <button id="l-transp-menos">−</button><span id="l-transp-val">0</span><button id="l-transp-mas">+</button></span>
+          <span class="grupo"><span class="rot">Notación</span>
+            <select id="l-notacion"><option value="original">Como está escrita</option><option value="americana">Americana (C D E)</option><option value="latina">Latina (Do Re Mi)</option></select></span>
+          <span class="grupo"><span class="rot">Letra</span><button id="l-menos">A−</button><button id="l-mas">A+</button></span>
+          <button id="l-columnas" title="Una o dos columnas">▥ 2 columnas</button>
+          <button id="l-ocultar" title="Mostrar sólo la letra (para quien canta)">Ocultar acordes</button>
+          <span class="grupo"><span class="rot">Diagramas</span>
+            <button id="l-diag-guit" data-diag="guitarra">Guitarra</button><button id="l-diag-piano" data-diag="piano">Piano</button><button id="l-diag-no" data-diag="no">No</button></span>
+          <span class="grupo"><span class="rot">Desplazar</span>
+            <button id="l-scroll">▶</button><input type="range" id="l-velocidad" min="5" max="120" value="30" title="Velocidad"></span>
+          <button id="l-pantalla" title="Pantalla completa">⛶</button>
+        </div>
+        <div class="tira" id="tira"></div>
+        <div class="lector-scroll" id="lector-scroll">
+          <div id="hoja-lectura" class="hoja"></div>
+        </div>
+        <div class="reproductor" id="reproductor">
+          <button id="r-play" class="primario">▶ Maqueta</button>
+          <div class="actual" id="r-actual">—</div>
+          <div class="diag-actual" id="r-diag"></div>
+          <div class="siguiente" id="r-siguiente"></div>
+          <div class="espacio" style="flex:1"></div>
+          <label class="vol-lector" title="Volumen general">🔊 <input type="range" id="r-vol" min="0" max="100"></label>
+          <div class="info" id="r-info"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Popover del diagrama de acorde -->
+  <div class="popover" id="popover" hidden></div>
+
+  <!-- Ayuda -->
+  <div class="modal-fondo" id="ayuda" hidden>
+    <div class="modal">
+      <h2>Cómo escribir una canción</h2>
+      <p><b>Opción 1 — acordes arriba</b> (como en los cancioneros). Escribí una línea sólo con acordes y debajo la letra; cada acorde cae sobre la letra que tiene justo abajo:</p>
+<pre>Am        F           C
+Camino lento por la calle</pre>
+      <p><b>Opción 2 — entre corchetes</b>, pegado a la sílaba:</p>
+<pre>[Am]Camino lento [F]por la [C]calle</pre>
+      <p><b>Opción 3 — con el mouse.</b> Elegí un acorde de la paleta (clic) y después hacé clic sobre la sílaba en la <b>vista previa</b>. Doble clic en un acorde de la paleta lo inserta donde está el cursor del texto. En la vista previa, clic derecho sobre un acorde lo borra.</p>
+      <p><b>Secciones:</b> <code># Estribillo</code>, <code>[Estribillo]</code> o <code>{c: Puente}</code>.</p>
+      <p><b>Acordes:</b> se aceptan en cifrado americano (<code>Am7</code>, <code>F#m</code>, <code>Bb/D</code>, <code>Gsus4</code>, <code>C7(9)</code>) o latino (<code>Lam7</code>, <code>Fa#m</code>, <code>Sib/Re</code>, <code>Do7M</code>).</p>
+      <p><b>Maqueta:</b> cada bloque es un acorde, y su ancho es lo que dura (un compás, medio, una negra, una corchea…). Arrastralo para moverlo, estiralo desde el borde derecho, o elegilo y usá la barra de arriba: duración, + antes / + después, partir, silencio. Ctrl+Z deshace. Con “Salida” podés mandar las notas a un puerto MIDI (un teclado, o Cubase a través de loopMIDI). “Exportar .mid” baja la maqueta para el DAW.</p>
+      <p><b>Lector en otra ventana:</b> se abre una ventana de sólo lectura que se actualiza sola mientras escribís (ideal para un segundo monitor o una tablet al lado).</p>
+      <p>Todo se guarda en este navegador. Usá <b>Exportar todo</b> de vez en cuando como copia de seguridad.</p>
+      <p style="text-align:right"><button id="ayuda-cerrar" class="primario">Entendido</button></p>
+    </div>
+  </div>
+
+  <input type="file" id="archivo" hidden accept=".json,.txt,.cho,.chopro,.crd">
+
+  <script src="js/teoria.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/diagramas.js"></script>
+  <script src="js/sonido.js"></script>
+  <script src="js/maqueta.js"></script>
+  <script src="js/bateria.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
